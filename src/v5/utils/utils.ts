@@ -16,8 +16,10 @@ export const EMPTY_OBJECT = {}
 Object.freeze(EMPTY_OBJECT)
 
 // Most observables are never observed, so they share this empty set until their first observer.
-// Never add to it: addObserver gives the observable its own set first.
-export const NO_OBSERVERS: Set<IDerivation> = new Set()
+// Never add to it: addObserver gives the observable its own set first. It is recognised by its
+// mark rather than by identity, because a second copy of MobX sharing global state has its own.
+export const NO_OBSERVERS: Set<IDerivation> & { isShared?: true } = new Set()
+NO_OBSERVERS.isShared = true
 
 export interface Lambda {
     (): void

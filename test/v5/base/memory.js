@@ -26,6 +26,23 @@ test("unobserved observables share one empty observers set", () => {
     expect(shared.size).toBe(0)
 })
 
+test("an observer from a second copy of MobX never lands in the shared set", () => {
+    jest.resetModules()
+    const other = require("../../../src/v5/mobx.ts")
+    expect(other.autorun).not.toBe(mobx.autorun)
+    const a = mobx.observable.box(1)
+    const untouched = mobx.observable.box(1)
+    const shared = untouched.observers
+    const seen = []
+    const dispose = other.autorun(() => seen.push(a.get()))
+    a.set(2)
+    expect(seen).toEqual([1, 2])
+    expect(shared.size).toBe(0)
+    expect(untouched.observers).toBe(shared)
+    dispose()
+    expect(shared.size).toBe(0)
+})
+
 test("an observable that is observed again after losing its observers still notifies", () => {
     const a = mobx.observable.box(1)
     const seen = []

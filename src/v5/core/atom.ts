@@ -1,7 +1,6 @@
 import {
     IDerivationState,
     IObservable,
-    IDerivation,
     createInstanceofPredicate,
     endBatch,
     noop,
