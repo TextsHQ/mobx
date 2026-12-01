@@ -1,4 +1,10 @@
-import { IObservableArray, globalState, isObservableArray, isObservableMap } from "../internal"
+import {
+    IDerivation,
+    IObservableArray,
+    globalState,
+    isObservableArray,
+    isObservableMap
+} from "../internal"
 
 export const OBFUSCATED_ERROR =
     "An invariant failed, however the error is obfuscated because this is a production build."
@@ -9,6 +15,10 @@ Object.freeze(EMPTY_ARRAY)
 export const EMPTY_OBJECT = {}
 Object.freeze(EMPTY_OBJECT)
 
+// Most observables are never observed, so they share this empty set until their first observer.
+// Never add to it: addObserver gives the observable its own set first.
+export const NO_OBSERVERS: Set<IDerivation> = new Set()
+
 export interface Lambda {
     (): void
     name?: string
@@ -16,6 +26,18 @@ export interface Lambda {
 
 export function getNextId() {
     return ++globalState.mobxGuid
+}
+
+// Debug names are unique per observable in development. A production build shares one string per
+// kind instead, because a name per observable is a large part of the memory an observable costs.
+export function uniqueName(prefix: string): string {
+    return process.env.NODE_ENV !== "production" ? prefix + "@" + getNextId() : prefix
+}
+
+export function memberName(owner: string, member: any, suffix = ""): string {
+    return process.env.NODE_ENV !== "production"
+        ? `${owner}.${stringifyKey(member)}${suffix}`
+        : owner
 }
 
 export function fail(message: string | boolean): never {

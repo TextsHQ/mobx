@@ -9,7 +9,6 @@ import {
     checkIfStateModificationsAreAllowed,
     comparer,
     createInstanceofPredicate,
-    getNextId,
     hasInterceptors,
     hasListeners,
     interceptChange,
@@ -22,7 +21,8 @@ import {
     spyReportStart,
     toPrimitive,
     globalState,
-    IUNCHANGED
+    IUNCHANGED,
+    uniqueName
 } from "../internal"
 
 export interface IValueWillChange<T> {
@@ -53,7 +53,7 @@ export class ObservableValue<T> extends Atom
     constructor(
         value: T,
         public enhancer: IEnhancer<T>,
-        public name = "ObservableValue@" + getNextId(),
+        public name = uniqueName("ObservableValue"),
         notifySpy = true,
         private equals: IEqualsComparer<any> = comparer.default
     ) {

@@ -12,7 +12,6 @@ import {
     checkIfStateModificationsAreAllowed,
     createInstanceofPredicate,
     fail,
-    getNextId,
     hasInterceptors,
     hasListeners,
     interceptChange,
@@ -24,7 +23,8 @@ import {
     spyReportEnd,
     spyReportStart,
     allowStateChangesStart,
-    allowStateChangesEnd
+    allowStateChangesEnd,
+    uniqueName
 } from "../internal"
 
 const MAX_SPLICE_SIZE = 10000 // See e.g. https://github.com/mobxjs/mobx/issues/859
@@ -117,7 +117,7 @@ const arrayTraps = {
 export function createObservableArray<T>(
     initialValues: any[] | undefined,
     enhancer: IEnhancer<T>,
-    name = "ObservableArray@" + getNextId(),
+    name = uniqueName("ObservableArray"),
     owned = false
 ): IObservableArray<T> {
     const adm = new ObservableArrayAdministration(name, enhancer, owned)
@@ -144,8 +144,9 @@ class ObservableArrayAdministration
     lastKnownLength = 0
 
     constructor(name, enhancer: IEnhancer<any>, public owned: boolean) {
-        this.atom = new Atom(name || "ObservableArray@" + getNextId())
-        this.enhancer = (newV, oldV) => enhancer(newV, oldV, name + "[..]")
+        this.atom = new Atom(name || uniqueName("ObservableArray"))
+        const itemName = process.env.NODE_ENV !== "production" ? name + "[..]" : name
+        this.enhancer = (newV, oldV) => enhancer(newV, oldV, itemName)
     }
 
     dehanceValue(value: any): any {
