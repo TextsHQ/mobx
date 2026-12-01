@@ -2,7 +2,6 @@ import {
     $mobx,
     createAtom,
     deepEnhancer,
-    getNextId,
     IEnhancer,
     isSpyEnabled,
     hasListeners,
@@ -26,7 +25,8 @@ import {
     transaction,
     isES6Set,
     allowStateChangesStart,
-    allowStateChangesEnd
+    allowStateChangesEnd,
+    uniqueName
 } from "../internal"
 
 const ObservableSetMarker = {}
@@ -69,7 +69,7 @@ export class ObservableSet<T = any> implements Set<T>, IInterceptable<ISetWillCh
     constructor(
         initialData?: IObservableSetInitialValues<T>,
         enhancer: IEnhancer<T> = deepEnhancer,
-        public name = "ObservableSet@" + getNextId()
+        public name = uniqueName("ObservableSet")
     ) {
         if (typeof Set !== "function") {
             throw new Error(

@@ -1,16 +1,16 @@
 import {
     IDerivationState,
     IObservable,
-    IDerivation,
     createInstanceofPredicate,
     endBatch,
-    getNextId,
     noop,
     onBecomeObserved,
     onBecomeUnobserved,
     propagateChanged,
     reportObserved,
-    startBatch
+    startBatch,
+    NO_OBSERVERS,
+    uniqueName
 } from "../internal"
 import { Lambda } from "../utils/utils"
 
@@ -24,7 +24,7 @@ export interface IAtom extends IObservable {
 export class Atom implements IAtom {
     isPendingUnobservation = false // for effective unobserving. BaseAtom has true, for extra optimization, so its onBecomeUnobserved never gets called, because it's not needed
     isBeingObserved = false
-    observers = new Set<IDerivation>()
+    observers = NO_OBSERVERS
 
     diffValue = 0
     lastAccessedBy = 0
@@ -33,7 +33,7 @@ export class Atom implements IAtom {
      * Create a new atom. For debugging purposes it is recommended to give it a name.
      * The onBecomeObserved and onBecomeUnobserved callbacks can be used for resource management.
      */
-    constructor(public name = "Atom@" + getNextId()) {}
+    constructor(public name = uniqueName("Atom")) {}
 
     public onBecomeObservedListeners: Set<Lambda> | undefined
     public onBecomeUnobservedListeners: Set<Lambda> | undefined

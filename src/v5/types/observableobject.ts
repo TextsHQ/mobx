@@ -14,7 +14,6 @@ import {
     createInstanceofPredicate,
     deepEnhancer,
     endBatch,
-    getNextId,
     hasInterceptors,
     hasListeners,
     initializeInstance,
@@ -32,7 +31,9 @@ import {
     spyReportStart,
     startBatch,
     stringifyKey,
-    globalState
+    globalState,
+    uniqueName,
+    memberName
 } from "../internal"
 
 export interface IObservableObject {
@@ -149,7 +150,7 @@ export class ObservableObjectAdministration
             entry = new ObservableValue(
                 exists,
                 referenceEnhancer,
-                `${this.name}.${stringifyKey(key)}?`,
+                memberName(this.name, key, "?"),
                 false
             )
             map.set(key, entry)
@@ -178,7 +179,7 @@ export class ObservableObjectAdministration
         const observable = new ObservableValue(
             newValue,
             enhancer,
-            `${this.name}.${stringifyKey(propName)}`,
+            memberName(this.name, propName),
             false
         )
         this.values.set(propName, observable)
@@ -194,7 +195,7 @@ export class ObservableObjectAdministration
         options: IComputedValueOptions<any>
     ) {
         const { target } = this
-        options.name = options.name || `${this.name}.${stringifyKey(propName)}`
+        options.name = options.name || memberName(this.name, propName)
         this.values.set(propName, new ComputedValue(options))
         if (propertyOwner === target || isPropertyConfigurable(propertyOwner, propName))
             Object.defineProperty(propertyOwner, propName, generateComputedPropConfig(propName))
@@ -337,9 +338,8 @@ export function asObservableObject(
             Object.isExtensible(target),
             "Cannot make the designated object observable; it is not extensible"
         )
-    if (!isPlainObject(target))
-        name = (target.constructor.name || "ObservableObject") + "@" + getNextId()
-    if (!name) name = "ObservableObject@" + getNextId()
+    if (!isPlainObject(target)) name = uniqueName(target.constructor.name || "ObservableObject")
+    if (!name) name = uniqueName("ObservableObject")
 
     const adm = new ObservableObjectAdministration(
         target,

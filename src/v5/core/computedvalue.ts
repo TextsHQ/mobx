@@ -28,7 +28,9 @@ import {
     toPrimitive,
     trackDerivedFunction,
     untrackedEnd,
-    untrackedStart
+    untrackedStart,
+    NO_OBSERVERS,
+    uniqueName
 } from "../internal"
 
 export interface IComputedValue<T> {
@@ -72,7 +74,7 @@ export class ComputedValue<T> implements IObservable, IComputedValue<T>, IDeriva
     newObserving = null // during tracking it's an array with new observed observers
     isBeingObserved = false
     isPendingUnobservation: boolean = false
-    observers = new Set<IDerivation>()
+    observers = NO_OBSERVERS
     diffValue = 0
     runId = 0
     lastAccessedBy = 0
@@ -107,7 +109,7 @@ export class ComputedValue<T> implements IObservable, IComputedValue<T>, IDeriva
     constructor(options: IComputedValueOptions<T>) {
         invariant(options.get, "missing option for computed: get")
         this.derivation = options.get!
-        this.name = options.name || "ComputedValue@" + getNextId()
+        this.name = options.name || uniqueName("ComputedValue")
         if (options.set) this.setter = createAction(this.name + "-setter", options.set) as any
         this.equals =
             options.equals ||

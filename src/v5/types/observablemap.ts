@@ -11,7 +11,6 @@ import {
     createInstanceofPredicate,
     deepEnhancer,
     fail,
-    getNextId,
     getPlainObjectKeys,
     hasInterceptors,
     hasListeners,
@@ -34,7 +33,9 @@ import {
     globalState,
     convertToMap,
     allowStateChangesStart,
-    allowStateChangesEnd
+    allowStateChangesEnd,
+    uniqueName,
+    memberName
 } from "../internal"
 
 export interface IKeyValueMap<V = any> {
@@ -86,7 +87,7 @@ export class ObservableMap<K = any, V = any>
     [$mobx] = ObservableMapMarker
     private _data: Map<K, ObservableValue<V>>
     private _hasMap: Map<K, ObservableValue<boolean>> // hasMap, not hashMap >-).
-    private _keysAtom = createAtom(`${this.name}.keys()`)
+    private _keysAtom = createAtom(memberName(this.name, "keys()"))
     interceptors
     changeListeners
     dehancer: any
@@ -94,7 +95,7 @@ export class ObservableMap<K = any, V = any>
     constructor(
         initialData?: IObservableMapInitialValues<K, V>,
         public enhancer: IEnhancer<V> = deepEnhancer,
-        public name = "ObservableMap@" + getNextId()
+        public name = uniqueName("ObservableMap")
     ) {
         if (typeof Map !== "function") {
             throw new Error(
@@ -119,7 +120,7 @@ export class ObservableMap<K = any, V = any>
             const newEntry = (entry = new ObservableValue(
                 this._has(key),
                 referenceEnhancer,
-                `${this.name}.${stringifyKey(key)}?`,
+                memberName(this.name, key, "?"),
                 false
             ))
             this._hasMap.set(key, newEntry)
@@ -225,7 +226,7 @@ export class ObservableMap<K = any, V = any>
             const observable = new ObservableValue(
                 newValue,
                 this.enhancer,
-                `${this.name}.${stringifyKey(key)}`,
+                memberName(this.name, key),
                 false
             )
             this._data.set(key, observable)
