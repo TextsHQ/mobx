@@ -69,7 +69,7 @@ export function addObserver(observable: IObservable, node: IDerivation) {
     // invariant(observable._observers.indexOf(node) === -1, "INTERNAL ERROR add already added node");
     // invariantObservers(observable);
 
-    if ((observable.observers as typeof NO_OBSERVERS).isShared) observable.observers = new Set()
+    if (observable.observers.size === 0) observable.observers = new Set()
     observable.observers.add(node)
     if (observable.lowestObserverState > node.dependenciesState)
         observable.lowestObserverState = node.dependenciesState
